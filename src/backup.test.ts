@@ -306,6 +306,22 @@ describe('Vorschau vor dem Einspielen', () => {
     expect(loadState().entries[0].updated_at).toBe(T3);
   });
 
+  it('bewertet Offset-Zeitstempel normalisiert wie der Abgleich (CWE-436)', () => {
+    // Der Stempel der Sicherung wirkt lexikografisch neuer, liegt zeitlich
+    // aber eine Stunde vor dem lokalen Stand. Weder die Vorschau noch der
+    // Import darf ihn dadurch gewinnen lassen.
+    const lokal = leererZustand();
+    lokal.entries = [eintrag('e1', '2025-12-31T21:00:00.000Z')];
+    saveState(lokal);
+
+    const sicherung = leererZustand();
+    sicherung.entries = [eintrag('e1', '2026-01-01T05:00:00+09:00')]; // = 2025-12-31T20:00:00Z
+
+    expect(previewImport(sicherung)).toEqual({ neu: 0, aktualisiert: 0, loescht: 0 });
+    importBackup(sicherung);
+    expect(loadState().entries[0].updated_at).toBe('2025-12-31T21:00:00.000Z');
+  });
+
   it('zählt Datensätze nicht als neu, wenn sie hier gelöscht sind', () => {
     const lokal = leererZustand();
     lokal.deleted.entries = ['e9'];

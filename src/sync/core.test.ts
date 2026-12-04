@@ -72,6 +72,31 @@ describe('mergeStates', () => {
     expect(merged.commands[0].tipp).toBe('neu');
   });
 
+  it('vergleicht Zeitstempel normalisiert, nicht als Strings (CWE-436)', () => {
+    // Der Remote-Stempel wirkt lexikografisch neuer, liegt zeitlich aber eine
+    // Stunde vor dem lokalen Stand. Vor der Normalisierung gewann er falsch.
+    const remoteStamp = '2026-01-01T05:00:00+09:00'; // = 2025-12-31T20:00:00Z
+    const localStamp = '2025-12-31T21:00:00.000Z';
+    const local = { ...base(), commands: [{ ...cmd('a', 'Sitz', localStamp), tipp: 'neu' }] };
+    const remote = { ...base(), commands: [{ ...cmd('a', 'Sitz', remoteStamp), tipp: 'alt' }] };
+    const merged = mergeStates(local, remote);
+    expect(merged.commands).toHaveLength(1);
+    expect(merged.commands[0].tipp).toBe('neu');
+  });
+
+  it('behandelt denselben Zeitpunkt in zwei Formaten als gleich', () => {
+    // Beide Stempel sind 2025-12-31T20:00:00Z, nur anders geschrieben. Der
+    // zuerst gesehene lokale Stand bleibt, der Remote-Stempel ersetzt nichts.
+    const local = { ...base(), commands: [{ ...cmd('a', 'Sitz', '2025-12-31T20:00:00.000Z'), tipp: 'lokal' }] };
+    const remote = {
+      ...base(),
+      commands: [{ ...cmd('a', 'Sitz', '2026-01-01T01:00:00+05:00'), tipp: 'remote' }]
+    };
+    const merged = mergeStates(local, remote);
+    expect(merged.commands).toHaveLength(1);
+    expect(merged.commands[0].tipp).toBe('lokal');
+  });
+
   it('lässt Tombstones auch gegenüber der anderen Seite gewinnen', () => {
     const local = base();
     local.deleted.commands.push('a');
