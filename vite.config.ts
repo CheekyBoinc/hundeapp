@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -155,5 +156,11 @@ export default defineConfig({
       }
     ]
   },
-  plugins: [react(), tailwindcss(), csp(), guardDebugReminders(), thirdPartyLicenses()]
+  plugins: [react(), tailwindcss(), csp(), guardDebugReminders(), thirdPartyLicenses()],
+  // Node ab 25 bringt ein eigenes globales localStorage mit, das happy-dom dann
+  // nicht mehr ersetzt. Das Flag deaktiviert es für die Test-Prozesse und ist
+  // unter Node 22 (siehe .nvmrc) harmlos.
+  test: {
+    execArgv: ['--no-experimental-webstorage']
+  }
 });

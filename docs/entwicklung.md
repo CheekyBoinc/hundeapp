@@ -24,6 +24,12 @@ vor zwei Wochen, dazu die Kommando-Übersicht).
 Capacitor zieht einen alten Abhängigkeitsbaum mit. Stattdessen ist seine Version
 im Skript festgenagelt (3.0.5); der Aufruf holt sie bei Bedarf aus der Registry.
 
+Für Node gilt `.nvmrc` mit Version 22 — im Projektordner genügt `nvm use`.
+Node ab 25 bringt ein eigenes globales `localStorage` mit, das happy-dom in den
+Tests nicht ersetzt; `vite.config.ts` setzt deshalb für die Test-Prozesse
+`--no-experimental-webstorage` und macht die Suite unter beiden Node-Versionen
+lauffähig.
+
 ## Zugangsdaten des Sync-Dienstes
 
 Der Abgleich über den Dienst läuft über ein Supabase-Projekt. Zwei Werte landen
