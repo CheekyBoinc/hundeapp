@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Preferences } from '@capacitor/preferences';
 import {
   cloudBackend,
   cloudSignedIn,
@@ -147,5 +148,29 @@ describe('Sync-Dienst', () => {
     expect(rev).toBe('5');
     const call = seen.find((c) => c.url.includes('sync_put'));
     expect(String(call?.init?.body)).toContain('"p_expected":4');
+  });
+
+  it('entfernt eine alte Klartext-Sitzung aus dem Browser, ohne sie zu übernehmen', async () => {
+    // Bis 1.7.0 lag die Sitzung im Browser über Capacitor Preferences im
+    // localStorage. Ein frisch geladenes Modul entspricht einem Seitenstart.
+    await Preferences.set({
+      key: 'hundeapp.cloudSession',
+      value: JSON.stringify({
+        accessToken: 'alt-token',
+        refreshToken: 'alt-refresh',
+        expiresAt: Date.now() + 3_600_000,
+        userId: 'u1',
+        email: 'test@example.com'
+      })
+    });
+    expect(JSON.stringify(localStorage)).toContain('alt-refresh');
+
+    vi.resetModules();
+    const frisch = await import('./cloud');
+    await frisch.initCloud();
+
+    expect(frisch.cloudSignedIn()).toBe(false);
+    expect((await Preferences.get({ key: 'hundeapp.cloudSession' })).value).toBeNull();
+    expect(JSON.stringify(localStorage)).not.toContain('alt-refresh');
   });
 });

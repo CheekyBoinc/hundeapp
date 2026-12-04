@@ -1,6 +1,6 @@
 import { sanitizeState } from './core';
 import { SyncConflictError, SyncError, type SyncBackend, type SyncState } from './types';
-import { readStored, removeStored, writeStored } from './secureStore';
+import { dropLegacyBrowserCopy, readStored, removeStored, writeStored } from './secureStore';
 
 // Zweiter Sync-Weg: Abgleich über den Dienst, Anmeldung mit einem Code per
 // E-Mail. Bewusst ohne fremde Bibliothek – die wenigen Aufrufe gehen direkt an
@@ -54,6 +54,9 @@ async function loadSession(): Promise<Session | null> {
   if (!loaded) {
     session = parseSession(await readStored(SESSION_KEY).catch(() => null));
     loaded = true;
+    // Eine Sitzung aus der Zeit vor der reinen Speicher-Ablage im Browser
+    // läge sonst samt Refresh-Token dauerhaft im localStorage.
+    await dropLegacyBrowserCopy(SESSION_KEY).catch(() => undefined);
   }
   return session;
 }

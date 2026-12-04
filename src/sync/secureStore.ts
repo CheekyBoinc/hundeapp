@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 
 // Ablage für Zugangsdaten und Sitzungen. Nativ in der sicheren Ablage des
@@ -32,4 +33,11 @@ export async function writeStored(key: string, value: string): Promise<void> {
 export async function removeStored(key: string): Promise<void> {
   if (useSecureStore) await SecureStorage.remove(key);
   else memory.delete(key);
+}
+
+// Bis 1.7.0 lag der Browser-Fallback im Klartext in Capacitor Preferences, also
+// im localStorage. Entfernt einen dort verbliebenen Wert, ohne ihn zu
+// übernehmen. Nativ gab es diese Ablage nie, dort passiert nichts.
+export async function dropLegacyBrowserCopy(key: string): Promise<void> {
+  if (!useSecureStore) await Preferences.remove({ key });
 }
