@@ -7,7 +7,7 @@ import { SyncConflictError, SyncError, type SyncBackend, type SyncState } from '
 // Der gesamte Ablauf (Zusammenführen, Konflikte, Ereignisse) liegt in ./core.
 //
 // Token und Repo-Daten liegen nativ in der sicheren Ablage des Systems, im
-// Browser im localStorage über Capacitor Preferences. Der Zugriff im Code
+// Browser nur im Speicher der Seite (siehe ./secureStore). Der Zugriff im Code
 // bleibt synchron über einen Cache, der einmalig beim Start per initConfig()
 // gefüllt wird. Ältere Stände (Preferences, davor localStorage) werden beim
 // ersten Start übernommen.
