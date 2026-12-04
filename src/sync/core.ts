@@ -358,8 +358,13 @@ export function sanitizeState(parsed: unknown): SyncState {
 
 // ===== Merge =====
 
-function stampOf(x: { created_at: string; updated_at?: string }): string {
-  return x.updated_at ?? x.created_at;
+// Vergleichswert als Millisekunden seit der Epoche: Zeitstempel werden
+// normalisiert verglichen, nicht als roher String — sonst ordnen Formate
+// mit anderem Offset/anderer Zeitzone falsch (CWE-436). Ungültige Werte
+// zählen als ältester Stand.
+function stampOf(x: { created_at: string; updated_at?: string }): number {
+  const t = Date.parse(x.updated_at ?? x.created_at);
+  return Number.isNaN(t) ? 0 : t;
 }
 
 export function mergeStates(local: SyncState, remote: SyncState): SyncState {

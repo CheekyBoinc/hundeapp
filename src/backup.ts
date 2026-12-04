@@ -222,8 +222,11 @@ export function importBackup(state: AppState): void {
   schedulePush();
 }
 
-function stampOf(item: Stamped): string {
-  return item.updated_at ?? item.created_at;
+// Vergleichswert als Millisekunden seit der Epoche (normalisiert, nicht als
+// roher String — sonst ordnen Zeitstempel mit anderem Offset falsch).
+function stampOf(item: Stamped): number {
+  const t = Date.parse(item.updated_at ?? item.created_at);
+  return Number.isNaN(t) ? 0 : t;
 }
 
 interface AreaCount {
