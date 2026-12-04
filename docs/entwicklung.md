@@ -60,6 +60,9 @@ Freischaltung, Schreiben mit Revisionsprüfung, Lesen ohne Freischaltung, das
 Größenlimit, die Erreichbarkeit der `health`-Funktion und das Löschen des
 Kontos. Ein Abbruch räumt das Testkonto auf.
 
+Das Gratis-Projekt pausert nach etwa einer Woche ohne Anfragen; danach ist der
+Dienst nicht erreichbar, bis es im Supabase-Dashboard reaktiviert wird.
+
 ### Anmeldemails
 
 Die Anmeldung läuft über einen sechsstelligen Code per E-Mail, nicht über
@@ -122,6 +125,10 @@ nicht nach der Erlaubnis für „Wecker und Erinnerungen" fragt.
 kein Code davon landet in der App; bis Capacitor das auflöst, bleibt der
 Eintrag bewusst stehen.
 
+Ein weiterer npm-Stolperstein: `npm update` stürzt mit npm 10 ab. Updates der
+Abhängigkeiten laufen deshalb mit `npx -y npm@11 update`; Installieren und Bauen
+gehen mit npm 10 normal.
+
 ## Android (Play Store)
 
 Voraussetzungen: Android Studio und JDK 21
@@ -136,7 +143,11 @@ npm run cap:sync           # nur Web-Build und Kopieren
 Ein Release baut ein Befehl: `npm run release:android -- 1.4.5` zählt `versionCode`
 hoch, setzt `versionName` auf 1.4.5, gleicht `package.json` und das iOS-Projekt
 an, baut das signierte Bundle und legt es unter `store/` ab. Danach das Bundle
-in der Play Console hochladen und den Versionssprung committen.
+in der Play Console hochladen („Testen und veröffentlichen" → Interner Test →
+„Neuen Release erstellen") und den Versionssprung committen. Die Versionshinweise
+stehen als Abschnitt `## Versionshinweise für Release X.Y.Z` in
+`store/store-eintrag.md` (Play erlaubt höchstens 500 Zeichen). Alte Bundles aus
+`store/` gehören in den Papierkorb; sie liegen nicht im Repo.
 
 Die Signatur kommt aus `android/keystore.properties`, die auf den
 Upload-Schlüssel in `~/hundeapp-signing/` zeigt. Beide liegen nicht im Repo und
@@ -188,6 +199,15 @@ für die Android-Bibliotheken von Google (Apache-2.0). Das Ergebnis liegt als
 `dist/licenses.txt` neben der App und erscheint unter „Einstellungen → Über die
 App → Lizenzen". Kommt ein neues Paket dazu, steht es nach dem nächsten Build
 automatisch darin.
+
+## Git-Workflow
+
+Gearbeitet wird direkt auf `main`. Vor dem Commit `git status` und `git fetch`
+ansehen — uncommittete oder fremde Änderungen werden nicht überschrieben. Ein
+Commit pro Thema, die Nachricht auf Deutsch und benennt, was sich ändert und
+warum. Nach dem Push führt die CI Lint, Tests und Build aus (siehe „Rechtsseiten
+und Hosting"); den Lauf verfolgt `gh run list -L 1`. Kein Force-Push, keine
+Änderungen an der Git-Historie.
 
 ## Rechtsseiten und Hosting
 
