@@ -60,7 +60,7 @@ Freischaltung, Schreiben mit Revisionsprüfung, Lesen ohne Freischaltung, das
 Größenlimit, die Erreichbarkeit der `health`-Funktion und das Löschen des
 Kontos. Ein Abbruch räumt das Testkonto auf.
 
-Das Gratis-Projekt pausert nach etwa einer Woche ohne Anfragen; danach ist der
+Das Gratis-Projekt pausiert nach etwa einer Woche ohne Anfragen; danach ist der
 Dienst nicht erreichbar, bis es im Supabase-Dashboard reaktiviert wird.
 
 ### Anmeldemails
