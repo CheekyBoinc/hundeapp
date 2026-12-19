@@ -1,0 +1,33 @@
+name: Supabase-Keepalive
+
+# Das Gratis-Projekt pausiert nach etwa einer Woche ohne Anfragen. Dieser
+# Lauf ruft die health-Funktion auf, damit der Dienst erreichbar bleibt,
+# und schlägt fehl (mit Benachrichtigung), wenn der Dienst nicht antwortet.
+# Die Projekt-URL steht als Repository-Variable SUPABASE_URL; sie ist
+# öffentlich gedacht und landet ohnehin im App-Bundle.
+
+on:
+  schedule:
+    # Montag und Donnerstag, 06:00 UTC — Abstand klar unter der Pausenwoche.
+    - cron: '0 6 * * 1,4'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health-Funktion aufrufen
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+        run: |
+          if [ -z "$SUPABASE_URL" ]; then
+            echo "Repository-Variable SUPABASE_URL ist nicht gesetzt."
+            exit 1
+          fi
+          antwort=$(curl -sf -m 30 "$SUPABASE_URL/functions/v1/health") || {
+            echo "Dienst nicht erreichbar — Projekt im Supabase-Dashboard reaktivieren."
+            exit 1
+          }
+          echo "Dienst antwortet: $antwort"

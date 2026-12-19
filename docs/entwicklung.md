@@ -61,7 +61,9 @@ Größenlimit, die Erreichbarkeit der `health`-Funktion und das Löschen des
 Kontos. Ein Abbruch räumt das Testkonto auf.
 
 Das Gratis-Projekt pausiert nach etwa einer Woche ohne Anfragen; danach ist der
-Dienst nicht erreichbar, bis es im Supabase-Dashboard reaktiviert wird.
+Dienst nicht erreichbar, bis es im Supabase-Dashboard reaktiviert wird. Dagegen
+läuft `.github/workflows/supabase-keepalive.yml`: Er ruft Montag und Donnerstag
+die `health`-Funktion auf und meldet sich bei einem Ausfall.
 
 ### Anmeldemails
 
