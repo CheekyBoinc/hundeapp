@@ -1,17 +1,17 @@
 # Regeln für Coding-Agenten
 
-Dieses Repo ist eine produktive App (Android/iOS) mit Deploys aus `main`
-hinaus. Diese Regeln sind verbindlich; Abläufe und Hintergründe stehen in
-`docs/entwicklung.md`.
+Dieses Repo ist eine produktive App (Android/iOS), die von `main` aus
+veröffentlicht wird. Diese Regeln sind verbindlich; Abläufe und Hintergründe
+stehen in `docs/entwicklung.md`.
 
 - **Sprache:** Antworten und Commit-Nachrichten auf Deutsch. Ein Commit pro
   Thema; die Nachricht benennt, was sich ändert und warum.
 - **Git:** Gearbeitet wird direkt auf `main`. Kein Force-Push, keine
   Änderungen an der Git-Historie. Vor dem Commit `git status` und `git fetch`
   prüfen; uncommittete oder fremde Änderungen nie überschreiben.
-- **Node:** Vor allem `nvm use` — das Projekt nutzt Node 22 (`.nvmrc`).
+- **Node:** Immer zuerst `nvm use` — das Projekt nutzt Node 22 (`.nvmrc`).
   Dank `test.execArgv` in `vite.config.ts` laufen die Tests auch unter
-  Node >= 25.
+  Node 25 und neuer.
 - **Vor jedem Commit grün:** `npm run lint && npm test && npm run build`.
   Die CI führt genau das bei jedem Push aus.
 - **Android-Bundles nie von Hand bauen:** Immer `npm run release:android`
